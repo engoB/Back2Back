@@ -330,6 +330,24 @@ export class ItemViews {
     return { type: 'power', group: g, icon, halo, baseY: it.y };
   }
 
+  /** Time bubble: a glassy sphere tinted by the era, a slow clock hand inside. */
+  _makeBubble(it) {
+    const g = new THREE.Group();
+    const col = new THREE.Color(this.era.accent);
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.85, 28, 18), new THREE.MeshBasicMaterial({
+      color: col, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
+    }));
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.045, 6, 40), new THREE.MeshBasicMaterial({ color: col.clone().lerp(new THREE.Color(0xffffff), 0.5), fog: false }));
+    const shine = new THREE.Mesh(new THREE.CircleGeometry(0.17, 16), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, fog: false }));
+    shine.position.set(-0.32, 0.36, 0.5);
+    const hand = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.5), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, fog: false }));
+    hand.geometry.translate(0, 0.22, 0);
+    for (const m of [shell, rim, shine, hand]) { m.userData.own = true; m.userData.ownMat = true; }
+    g.add(shell, rim, shine, hand);
+    g.position.set(it.x, it.y, 0);
+    return { type: 'bubble', group: g, hand, rim, baseY: it.y };
+  }
+
   _makeCog(it) {
     const G = sharedGeos();
     const g = new THREE.Group();
@@ -390,6 +408,7 @@ export class ItemViews {
         if (it.type === 'rock') v = this._makeRock(it);
         else if (it.type === 'portal') v = this._makePortal(it);
         else if (it.type === 'power') v = this._makePower(it);
+        else if (it.type === 'bubble') v = this._makeBubble(it);
         else if (it.type === 'cog') v = this._makeCog(it);
         else if (it.type === 'finish') v = this._makeFinish(it);
         else continue;
@@ -405,6 +424,12 @@ export class ItemViews {
         v.halo.rotation.x = Math.PI / 2 + Math.sin(t * 1.7) * 0.4;
         v.halo.rotation.y = t * 1.3;
         if (Math.random() < dt * 5) this.fx.glow(it.x, v.group.position.y, 0.2, 0xffffff, 1.3, 0.5, 0.25);
+      } else if (v.type === 'bubble') {
+        v.group.position.y = v.baseY + Math.sin(t * 2 + it.x) * 0.12;
+        const s = 1 + Math.sin(t * 3.1 + it.x) * 0.035;
+        v.group.scale.set(s, 1 / s, 1);
+        v.hand.rotation.z = -t * 1.6;
+        if (Math.random() < dt * 3) this.fx.glow(it.x, v.group.position.y, 0.2, this.era.accent, 1.2, 0.4, 0.3);
       } else if (v.type === 'cog') {
         v.cog.rotation.z = t * 0.9;
         v.cog.rotation.y = Math.sin(t * 0.7) * 0.5;

@@ -40,6 +40,8 @@ export class Hud {
     this.year = h('div.hud-year.hidden');
     this.count = h('div.hud-count.hidden');
     this.crashEl = h('div.hud-crash.hidden');
+    this.radioEl = h('div.hud-radio.hidden');
+    this.radioQueue = [];
     // race
     this.rankEl = h('b', '1');
     this.rankTot = h('span', '/1');
@@ -56,7 +58,7 @@ export class Hud {
         h('div.hud-mid', this.eraPill, this.mult, this.race),
         h('div.hud-right', h('div.hud-coins', icon('coin'), this.coins), this.pauseBtn)),
       this.goal, this.powers, this.combo, this.tricks, this.toasts, this.hintEl, this.storm,
-      h('div.hud-bottom', this.gauge, this.speed), this.card, this.year, this.count, this.crashEl, this.tags);
+      h('div.hud-bottom', this.gauge, this.speed), this.radioEl, this.card, this.year, this.count, this.crashEl, this.tags);
     root.append(el);
     this.flashEl = h('div.flash');
     root.append(this.flashEl);
@@ -83,6 +85,10 @@ export class Hud {
     this.combo.classList.add('hidden');
     this.card.classList.add('hidden');
     this.el.classList.remove('card-on');
+    this.radioQueue = [];
+    clearTimeout(this._radioT);
+    this.radioEl.classList.add('hidden');
+    this.el.classList.remove('radio-on');
     this.year.classList.add('hidden');
     this.count.classList.add('hidden');
     this.crashEl.classList.add('hidden');
@@ -211,6 +217,33 @@ export class Hud {
     setTimeout(() => el.remove(), kind === 'mission' ? 3000 : 2100);
   }
 
+  /** A line heard over the radio-watch during a story run (queued, never over the action). */
+  radio(who, key, color) {
+    this.radioQueue.push({ who, key, color });
+    if (this.radioQueue.length === 1) this._radioNext();
+  }
+  _radioNext() {
+    const r = this.radioQueue[0];
+    this.el.classList.toggle('radio-on', !!r);
+    if (!r) return;
+    const text = t(r.key);
+    const el = this.radioEl;
+    el.textContent = '';
+    el.style.setProperty('--c', r.color || '#fff');
+    el.append(h('b', t('who.' + r.who)), h('span', text));
+    el.classList.remove('hidden', 'out');
+    clearTimeout(this._radioT);
+    const dur = 2600 + text.length * 55;
+    this._radioT = setTimeout(() => {
+      el.classList.add('out');
+      this._radioT = setTimeout(() => {
+        el.classList.add('hidden');
+        this.radioQueue.shift();
+        this._radioNext();
+      }, 350);
+    }, dur);
+  }
+
   hint(key) {
     clearTimeout(this._hintT);
     if (!key) {
@@ -234,8 +267,8 @@ export class Hud {
     const c = this.card;
     c.textContent = '';
     c.style.setProperty('--c', hexCss(ERAS[eraId].accent));
-    c.append(h('small', t('hud.jump')), h('b', t('era.' + eraId + '.y')), h('span', t('era.' + eraId)),
-      mult > 1 ? h('em', t('hud.mult', { m: mult.toFixed(1).replace('.0', '') })) : null);
+    c.append(h('small', t('hud.jump')), h('b', t('era.' + eraId + '.y')), h('span', t('era.' + eraId)));
+    if (mult > 1) c.append(h('em', t('hud.mult', { m: mult.toFixed(1).replace('.0', '') })));
     c.classList.remove('hidden');
     c.classList.remove('play');
     void c.offsetWidth;

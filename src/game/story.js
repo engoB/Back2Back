@@ -1,5 +1,5 @@
 // Story mode: six chapters, one era each, a Cog to bring home every time.
-const ALL = { rocks: 1, gaps: 1, rails: 1, drops: 1, power: 1, kickers: 1, bumps: 1 };
+const ALL = { rocks: 1, gaps: 1, rails: 1, drops: 1, power: 1, kickers: 1, bumps: 1, bubbles: 1 };
 
 export const CHAPTERS = [
   { n: 1, era: 'jurassic', mood: 0, reward: 400,

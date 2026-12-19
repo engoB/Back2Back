@@ -202,7 +202,8 @@ const SCREENS = {
       h('div.card',
         h('h3', t('ready.missions')), ...missionRows(),
         headBtn,
-        btn(t('ready.go'), () => m.app.startEndless({ headstart: head }), 'primary big', 'play')),
+        btn(t('ready.go'), () => m.app.startEndless({ headstart: head }), 'primary big', 'play'),
+        btn(t('ready.zen'), () => m.app.startZen(), 'ghost big zen', 'moon', t('ready.zen.sub'))),
     ], { cls: 'bottom' });
   },
 

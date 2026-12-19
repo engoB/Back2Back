@@ -10,6 +10,9 @@ import { BotRider } from './bots.js';
 import { rockOutcome, flipPoints, SCORE } from './rules.js';
 import { combinedStats, UPGRADES, BOARDS } from './catalog.js';
 import { missions } from './missions.js';
+import { RADIO } from '../core/story-text.js';
+
+const RADIO_COLORS = { nova: '#ff9a4a', ada: '#c9a8ff', baron: '#ffcf5a', tic: '#5fe1ff' };
 import { save } from '../core/save.js';
 import { clamp, lerp, damp } from '../core/math.js';
 
@@ -75,7 +78,10 @@ export class Run {
     let cfg;
     if (this.mode === 'race') cfg = { ...COURSE_PRESETS.race, ...opts.course, seed: opts.seed };
     else if (this.mode === 'story') cfg = { ...COURSE_PRESETS.endless, portals: null, end: 'cog', ...opts.course, seed: opts.seed ?? 1000 + (opts.chapter || 0) };
+    else if (opts.zen) cfg = { ...COURSE_PRESETS.endless, seed: opts.seed ?? (Date.now() & 0xffffff), noCoins: true, allow: { ...COURSE_PRESETS.endless.allow, power: 0 } };
     else cfg = { ...COURSE_PRESETS.endless, seed: opts.seed ?? (Date.now() & 0xffffff), tutorial: !d.tuto.done };
+    // Zen: no score, no coins, no game over — only the ride, the light and the music
+    this.zen = !!opts.zen;
     this.course = new Course(cfg);
     this.player = new Player(this.course, combinedStats(this.riderId, this.boardId));
     this.rig = new RiderRig(this.riderId, this.boardId);
@@ -161,7 +167,9 @@ export class Run {
       this.headstart = true;
       this.fulgurOn = true;
     }
-    ctx.hud.setMode(this.mode, { length: this.course.length, chapter: opts.chapter, rivals: this.rivals.length });
+    ctx.hud.setMode(this.zen ? 'zen' : this.mode, { length: this.course.length, chapter: opts.chapter, rivals: this.rivals.length });
+    // the story goes on while riding: lines over the radio-watch at set distances
+    this.radio = this.mode === 'story' && RADIO[opts.chapter] ? RADIO[opts.chapter].slice() : [];
     ctx.input.reset();
     this.view = { x: 0, y: 0, rot: 0 };
     this.rig.groundFn = (x) => this.course.heightAt(x);
@@ -248,6 +256,7 @@ export class Run {
       }
       this._events();
       if (!p.crashed && this.state === 'playing') this._items();
+      if (this.radio.length && this.state === 'playing') this._radio();
       this._timers(dt);
     }
     if (this.mode === 'race' && this.state !== 'countdown') {
@@ -313,6 +322,7 @@ export class Run {
           fx.landing(p.x, p.y, era.terrain.fill[0], 0.2);
           break;
         case 'land': {
+          this.bounceChain = 0;
           const power = clamp(e.impact / 14, 0.15, 1);
           A.sfx('land', { power });
           fx.landing(p.x, p.y, era.terrain.fill[0], power);
@@ -412,7 +422,7 @@ export class Run {
 
   _afterCrash() {
     const p = this.player, ctx = this.ctx;
-    if (this.mode === 'race') {
+    if (this.mode === 'race' || this.zen) {
       p.rescue('back');
       this._syncPrev();
       this.state = 'playing';
@@ -456,6 +466,14 @@ export class Run {
   }
 
   // ----------------------------------------------------------------- items
+  _radio() {
+    const r = this.radio[0];
+    if (!r || this.player.x < r[0]) return;
+    this.radio.shift();
+    this.ctx.hud.radio(r[1], r[2], RADIO_COLORS[r[1]]);
+    this.ctx.audio.sfx('hint');
+  }
+
   _items() {
     const p = this.player, ctx = this.ctx, items = this.course.items, fx = ctx.fx, A = ctx.audio;
     const py = p.y + 0.8;
@@ -482,6 +500,34 @@ export class Run {
               fx.coin(it.x, it.y);
             }
             if (!this.fulgurOn) this.gauge = Math.min(1, this.gauge + 0.004);
+          }
+          break;
+        }
+        case 'bubble': {
+          // falling onto a bubble: it pops and throws the rider high (keeps any flip going)
+          if (p.grounded || p.rail || p.crashed || p.vy > 2) break;
+          if (Math.abs(it.x - p.x) < 1.3 && p.y > it.y - 0.6 && p.y < it.y + 1.05) {
+            this.collected.add(it.id);
+            ctx.views.remove(it);
+            p.vx = Math.max(p.vx, 9);
+            p.y = Math.max(p.y, it.y + 0.2);
+            p.vy = Math.max(10.2, -p.vy * 0.4 + 9);
+            // aim the bounce at the next bubble of the row, if there is one
+            for (let j = k + 1; j < items.length && items[j].x < it.x + 34; j++) {
+              const nb = items[j];
+              if (nb.type !== 'bubble' || this.collected.has(nb.id) || nb.x < it.x + 6) continue;
+              const T = (nb.x - p.x) / p.vx;
+              const vy = (nb.y + 0.45 - p.y + 0.5 * PHYS.G * T * T) / T;
+              p.vy = clamp(vy, 4.5, 15.5);
+              break;
+            }
+            fx.ring(it.x, it.y, 0.3, ERAS[this.eraId].accent, 0.9, 6, 0.45);
+            fx.burst(it.x, it.y, 0.2, 0xffffff, 18, 6, 0.3, 0.6, true, 1);
+            A.sfx('bounce', { n: this.bounceChain = (this.bounceChain || 0) + 1 });
+            ctx.haptic(18);
+            this.stats.bounces = (this.stats.bounces || 0) + 1;
+            this._trick('trick.bounce', SCORE.bounce, this.bounceChain);
+            if (!this.fulgurOn) this.gauge = Math.min(1, this.gauge + 0.05);
           }
           break;
         }
@@ -628,7 +674,7 @@ export class Run {
     this.stats.timeJumps = this.timeJumps;
     // missions completed during the run
     this.missionT -= dt;
-    if (this.missionT <= 0 && this.mode !== 'race') {
+    if (this.missionT <= 0 && this.mode !== 'race' && !this.zen) {
       this.missionT = 0.5;
       for (const s of missions.newlyDone(this.stats, this.missionDone)) {
         this.missionDone.add(s.id);
@@ -674,7 +720,7 @@ export class Run {
       const era = ERAS[this.eraId];
       ctx.world.setEra(this.eraId, { mood: Math.floor(Math.random() * era.moods.length), moodSpeed: 1 / 70 });
       ctx.views.setEra(era, ERAS[this.eraSeq[(this.eraIndex + 1) % this.eraSeq.length]].accent, era.accent);
-      ctx.audio.music.play(era.music, 1.4);
+      if (!this.zen) ctx.audio.music.play(era.music, 1.4);
       if (!this.stats.eras.includes(this.eraId)) this.stats.eras.push(this.eraId);
     }
     if (this.warpT >= WARP_TIME) {
@@ -730,6 +776,12 @@ export class Run {
   _end(kind) {
     if (this.ended || this.disposed) return;
     this.ended = true;
+    if (this.zen) {
+      this.state = 'over';
+      this.ctx.audio.stopLoops();
+      this.ctx.onEnd({ mode: 'zen', zen: true, kind });
+      return;
+    }
     const d = save.data, st = this.stats, ctx = this.ctx;
     this.state = 'over';
     ctx.audio.muffle(false);

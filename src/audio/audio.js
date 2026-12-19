@@ -278,6 +278,14 @@ function chord(S, out, t, midis, dur, vol, kind = 'bell') {
 }
 
 const SFX = {
+  /** Popping a time bubble: a soft "bloop" that rises with each bounce in a row. */
+  bounce(A, S, out, t, o) {
+    const k = Math.min(6, (o.n || 1) - 1);
+    const f = mtof(72 + PENTA[k]);
+    sweep(S, out, t, 'sine', f * 0.5, f * 1.5, 0.16, 0.28);
+    sweep(S, out, t + 0.02, 'triangle', f, f * 2, 0.1, 0.08);
+    whoosh(S, out, t, 900, 4200, 0.18, 0.12);
+  },
   jump(A, S, out, t) {
     whoosh(S, out, t, 500, 2600, 0.2, 0.2);
     sweep(S, out, t, 'sine', 240, 520, 0.14, 0.2);

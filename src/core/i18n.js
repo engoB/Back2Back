@@ -1,5 +1,6 @@
 // All the words of the game, in French and English.
 import { save } from './save.js';
+import { STORY_FR, STORY_EN } from './story-text.js';
 
 const FR = {
   'app.sub': 'Les Pentes du Temps',
@@ -20,6 +21,7 @@ const FR = {
   // pre-run
   'ready.title': 'Prêt·e ?', 'ready.go': "C'est parti !", 'ready.head': 'Départ éclair', 'ready.head.sub': 'Démarre en mode Fulgur',
   'ready.missions': 'Missions en cours', 'ready.none': 'Aucun en stock',
+  'ready.zen': 'Descente zen', 'ready.zen.sub': 'Ni score, ni chute qui compte. Juste la glisse.',
 
   // hud
   'hud.fulgur': 'FULGUR', 'hud.combo': 'BACK2BACK', 'hud.storm': 'Tempête', 'hud.pos': 'Position',
@@ -29,7 +31,7 @@ const FR = {
 
   'trick.flip1': 'Salto arrière', 'trick.flip2': 'Double salto', 'trick.flip3': 'Triple salto !', 'trick.perfect': 'Réception parfaite',
   'trick.grind': 'Glissade {n} m', 'trick.gap': 'Gouffre franchi', 'trick.hop': 'Par-dessus !', 'trick.smash': 'Pulvérisé',
-  'trick.stomp': 'Écrasé !', 'trick.bigair': 'Grand saut',
+  'trick.stomp': 'Écrasé !', 'trick.bigair': 'Grand saut', 'trick.bounce': 'Rebond ×{n}',
 
   'power.magnet': 'Aimant', 'power.shield': 'Bouclier', 'power.double': 'Éclats ×2', 'power.charge': 'Charge Fulgur',
   'toast.fulgur': 'MODE FULGUR !', 'toast.shield': 'Bouclier brisé', 'toast.mission': 'Mission accomplie',
@@ -78,16 +80,16 @@ const FR = {
   'stat.jump': 'Saut', 'stat.flip': 'Rotation', 'stat.speed': 'Vitesse', 'stat.boost': 'Boost',
   'rider.nova': 'Nova', 'rider.nova.d': 'Apprentie horlogère, seize ans, et déjà en retard. Équilibrée en tout.',
   'rider.tobias': 'Tobias', 'rider.tobias.d': 'Le meilleur ami. Lourd, rapide, et il le sait.',
-  'rider.ada': 'Prof. Ada Cadran', 'rider.ada.d': 'Inventrice de la Fulgur. Ses propulseurs maison sautent très haut.',
+  'rider.ada': 'Prof. Ada Cadran', 'rider.ada.d': 'Horlogère de Méridien, inventrice de la Fulgur. Elle part voir la mer à l\'aube.',
   'rider.rouage': 'Rouage', 'rider.rouage.d': 'Petit automate de laiton. Tourne sur lui-même comme une toupie.',
   'rider.elea': 'Capitaine Éléa', 'rider.elea.d': 'Pilote temporelle de 2187. Précise, vive, redoutable.',
-  'rider.baron': 'Le Baron Sablier', 'rider.baron.d': 'Il voulait arrêter le temps. Il a fini par apprendre à glisser dessus.',
-  'board.mk1': 'Fulgur Mk I', 'board.mk1.d': 'Bois, laiton, éclair en bouteille. Le prototype d\'Ada.',
+  'rider.baron': 'Le Baron Sablier', 'rider.baron.d': 'Élio, l\'ancien apprenti d\'Ada. Il voulait arrêter le temps ; il a appris à le laisser filer.',
+  'board.mk1': 'Fulgur Mk I', 'board.mk1.d': 'Bois, laiton, éclair en bouteille. Construite par Ada et Élio à seize ans.',
   'board.eclair': 'Éclair', 'board.eclair.d': 'Les boosts durent 25 % plus longtemps.',
   'board.fossile': 'Fossile', 'board.fossile.d': 'Taillée dans un os de géant. Saute plus haut.',
   'board.neon86': 'Néon 86', 'board.neon86.d': 'Tourne plus vite. Laisse une traînée rose bonbon.',
   'board.helix': 'Hélix 2187', 'board.helix.d': 'Sustentation magnétique : plus rapide, plus aérienne.',
-  'board.paradoxe': 'Paradoxe', 'board.paradoxe.d': 'Forgée à la fin des temps. Meilleure partout.',
+  'board.paradoxe': 'Paradoxe', 'board.paradoxe.d': 'La planche d\'Élio, forgée à la fin des temps. Meilleure partout.',
   'up.fulgur': 'Condensateur', 'up.fulgur.d': 'Le mode Fulgur dure {n} s',
   'up.magnet': 'Aimant', 'up.magnet.d': 'L\'aimant dure {n} s',
   'up.shield': 'Bouclier', 'up.shield.d': 'Pare un choc — récupération {n} s',
@@ -106,7 +108,7 @@ const FR = {
   'how.title': 'Comment jouer',
   'how.1': 'Touche l\'écran (ou Espace) pour sauter.', 'how.2': 'Maintiens en l\'air pour tourner en arrière. Relâche pour te redresser avant d\'atterrir.',
   'how.3': 'Chaque figure réussie donne un boost et charge la Fulgur. Enchaîne-les back-to-back pour multiplier les points.',
-  'how.4': 'Atterris sur les rails pour glisser. Saute par-dessus les obstacles et les gouffres.',
+  'how.4': 'Atterris sur les rails pour glisser. Saute par-dessus les obstacles et les gouffres. Retombe sur une bulle temporelle pour rebondir plus haut.',
   'how.5': 'Jauge pleine : MODE FULGUR. Vitesse folle, invincible, aimant à éclats.',
   'how.6': 'Traverse les portails pour changer d\'époque : chaque saut temporel augmente ton multiplicateur.',
 
@@ -127,40 +129,9 @@ const FR = {
   'era.void': 'La Fin des Temps', 'era.void.y': '∞',
   'cog.1': 'Rouage de Pierre', 'cog.2': 'Rouage de Cuivre', 'cog.3': 'Rouage de Chrome', 'cog.4': 'Rouage de Néon',
   'cog.5': 'Rouage de Lumière', 'cog.6': "L'Aiguille de Minuit",
-  'ch.1': 'Tout commence là où rien n\'avait encore d\'heure.', 'ch.2': 'Un rouage, une diligence et beaucoup de poussière.',
-  'ch.3': 'Chrome rutilant, milk-shakes et soucoupes volantes.', 'ch.4': 'La ville ne dort jamais, le néon non plus.',
-  'ch.5': 'Demain est blanc, propre… et très surveillé.', 'ch.6': 'La tempête avale tout. Ne ralentis pas.',
 
   // cinematics
   'cine.skip': 'Passer', 'cine.hold': 'Maintenir pour passer',
-  'who.nova': 'Nova', 'who.ada': 'Ada', 'who.baron': 'Le Baron', 'who.tic': 'Tic', 'who.narr': '',
-  'c.p.card': 'Mont Méridien. Minuit moins une.',
-  'c.p.n1': 'Depuis toujours, la Grande Horloge de Méridien règle le cours du temps.',
-  'c.p.n2': 'Cette nuit-là, quelqu\'un a décidé de l\'arrêter.',
-  'c.p.b1': 'Le temps a assez couru. Désormais… il m\'appartient !',
-  'c.p.a1': 'Nova ! Les cinq Rouages ont été projetés à travers les époques !',
-  'c.p.a2': 'Sans eux, hier, aujourd\'hui et demain vont se détendre comme un vieux ressort.',
-  'c.p.v1': 'Alors je vais les chercher. Un par un.',
-  'c.p.a3': 'Prends la Fulgur. Elle glisse sur les pentes du temps.',
-  'c.p.a4': 'Enchaîne les figures, dos à dos, sans souffler : c\'est ce qui la charge.',
-  'c.p.t1': 'Hou-hou ! Tic… tac !',
-  'c.p.v2': 'Chaque seconde compte.',
-  'c.1.v1': 'Le Rouage de Pierre ! Il est encore tiède…', 'c.1.t1': 'Hou ?',
-  'c.1.v2': 'Oui, Tic. On file avant que sa maman ne rentre.', 'c.1.b1': 'Une gamine sur une planche… Amusant.',
-  'c.2.v1': 'Le Rouage de Cuivre. Il servait de roue à une diligence !',
-  'c.2.b1': 'Tu ramasses mes miettes, petite. Le temps, lui, est déjà à moi.', 'c.2.v2': 'On verra bien qui arrive à l\'heure.',
-  'c.3.v1': 'Le Rouage de Chrome ! Coincé dans un juke-box…',
-  'c.3.a1': 'Bien joué, ma grande ! Plus que deux. Mais attention : le Baron accélère les horloges.', 'c.3.t1': 'Tic-tic-tic-tic !',
-  'c.4.v1': 'Le Rouage de Néon. Il brillait plus fort que toute la ville.',
-  'c.4.b1': 'Assez joué. Rendez-vous à la fin des temps.', 'c.4.v2': 'J\'y serai. En avance, même.',
-  'c.5.v1': 'Le Rouage de Lumière ! Il ne manque plus que l\'Aiguille.',
-  'c.5.a1': 'Nova… il l\'a emportée là où les horloges vont mourir.', 'c.5.v2': 'La fin des temps. Alors on y va.',
-  'c.6.b1': 'Regarde, petite ! Plus d\'avant, plus d\'après. Un instant parfait… pour toujours.',
-  'c.6.v1': 'Un instant qui ne passe pas, ce n\'est pas la perfection. C\'est une cage.',
-  'c.6.v2': 'Fulgur… à fond !',
-  'c.6.n1': 'Minuit sonna. Puis minuit une.',
-  'c.6.a1': 'Juste à l\'heure, ma grande.', 'c.6.v3': 'À l\'heure… et prête pour le prochain tour.',
-  'c.6.end': 'FIN', 'c.6.thanks': 'Merci d\'avoir joué.',
 
   // multiplayer
   'mp.title': 'Multijoueur', 'mp.quick': 'Partie rapide', 'mp.quick.sub': 'Rejoins une course ouverte',
@@ -194,6 +165,7 @@ const EN = {
 
   'ready.title': 'Ready?', 'ready.go': "Let's go!", 'ready.head': 'Lightning start', 'ready.head.sub': 'Begin in Fulgur mode',
   'ready.missions': 'Current missions', 'ready.none': 'None in stock',
+  'ready.zen': 'Zen descent', 'ready.zen.sub': 'No score, no falls that count. Just the ride.',
 
   'hud.fulgur': 'FULGUR', 'hud.combo': 'BACK2BACK', 'hud.storm': 'Storm', 'hud.pos': 'Position',
   'hud.banked': 'Chain ×{m}', 'hud.go': 'GO!', 'hud.crash.rock': 'Ouch!', 'hud.crash.bail': 'Bad landing…',
@@ -202,7 +174,7 @@ const EN = {
 
   'trick.flip1': 'Backflip', 'trick.flip2': 'Double backflip', 'trick.flip3': 'Triple backflip!', 'trick.perfect': 'Perfect landing',
   'trick.grind': 'Grind {n} m', 'trick.gap': 'Chasm cleared', 'trick.hop': 'Over it!', 'trick.smash': 'Smashed',
-  'trick.stomp': 'Stomped!', 'trick.bigair': 'Big air',
+  'trick.stomp': 'Stomped!', 'trick.bigair': 'Big air', 'trick.bounce': 'Bounce ×{n}',
 
   'power.magnet': 'Magnet', 'power.shield': 'Shield', 'power.double': 'Shards ×2', 'power.charge': 'Fulgur charge',
   'toast.fulgur': 'FULGUR MODE!', 'toast.shield': 'Shield broken', 'toast.mission': 'Mission complete',
@@ -247,16 +219,16 @@ const EN = {
   'stat.jump': 'Jump', 'stat.flip': 'Spin', 'stat.speed': 'Speed', 'stat.boost': 'Boost',
   'rider.nova': 'Nova', 'rider.nova.d': 'Apprentice clockmaker, sixteen, already late. Balanced all round.',
   'rider.tobias': 'Tobias', 'rider.tobias.d': 'The best friend. Heavy, fast, and he knows it.',
-  'rider.ada': 'Prof. Ada Cadran', 'rider.ada.d': 'Inventor of the Fulgur. Her home-made thrusters jump very high.',
+  'rider.ada': 'Prof. Ada Cadran', 'rider.ada.d': "Meridian's clockmaker, inventor of the Fulgur. She leaves to see the sea at dawn.",
   'rider.rouage': 'Rouage', 'rider.rouage.d': 'A little brass automaton. Spins like a top.',
   'rider.elea': 'Captain Éléa', 'rider.elea.d': 'Time pilot from 2187. Precise, quick, formidable.',
-  'rider.baron': 'Baron Sablier', 'rider.baron.d': 'He wanted to stop time. He ended up learning to ride it.',
-  'board.mk1': 'Fulgur Mk I', 'board.mk1.d': "Wood, brass, bottled lightning. Ada's prototype.",
+  'rider.baron': 'Baron Sablier', 'rider.baron.d': "Élio, Ada's former apprentice. He wanted to stop time; he learned to let it flow.",
+  'board.mk1': 'Fulgur Mk I', 'board.mk1.d': 'Wood, brass, bottled lightning. Built by Ada and Élio at sixteen.',
   'board.eclair': 'Éclair', 'board.eclair.d': 'Boosts last 25% longer.',
   'board.fossile': 'Fossil', 'board.fossile.d': "Carved from a giant's bone. Jumps higher.",
   'board.neon86': 'Neon 86', 'board.neon86.d': 'Spins faster. Leaves a candy-pink trail.',
   'board.helix': 'Helix 2187', 'board.helix.d': 'Magnetic lift: faster and more airborne.',
-  'board.paradoxe': 'Paradox', 'board.paradoxe.d': 'Forged at the end of time. Better at everything.',
+  'board.paradoxe': 'Paradox', 'board.paradoxe.d': "Élio's board, forged at the end of time. Better at everything.",
   'up.fulgur': 'Capacitor', 'up.fulgur.d': 'Fulgur mode lasts {n} s',
   'up.magnet': 'Magnet', 'up.magnet.d': 'The magnet lasts {n} s',
   'up.shield': 'Shield', 'up.shield.d': 'Absorbs one hit — recovery {n} s',
@@ -274,7 +246,7 @@ const EN = {
   'how.title': 'How to play',
   'how.1': 'Tap the screen (or Space) to jump.', 'how.2': 'Hold in the air to spin backwards. Release to level out before landing.',
   'how.3': 'Every landed trick gives a boost and charges the Fulgur. Chain them back-to-back to multiply points.',
-  'how.4': 'Land on rails to grind. Jump over obstacles and chasms.',
+  'how.4': 'Land on rails to grind. Jump over obstacles and chasms. Fall onto a time bubble to bounce higher.',
   'how.5': 'Gauge full: FULGUR MODE. Crazy speed, invincible, shard magnet.',
   'how.6': 'Go through portals to change era: every time jump raises your multiplier.',
 
@@ -294,39 +266,8 @@ const EN = {
   'era.void': 'The End of Time', 'era.void.y': '∞',
   'cog.1': 'Stone Cog', 'cog.2': 'Copper Cog', 'cog.3': 'Chrome Cog', 'cog.4': 'Neon Cog',
   'cog.5': 'Cog of Light', 'cog.6': 'The Midnight Hand',
-  'ch.1': 'It all begins where nothing had a time yet.', 'ch.2': 'A cog, a stagecoach and a lot of dust.',
-  'ch.3': 'Gleaming chrome, milkshakes and flying saucers.', 'ch.4': 'The city never sleeps, and neither does the neon.',
-  'ch.5': 'Tomorrow is white, clean… and closely watched.', 'ch.6': "The storm swallows everything. Don't slow down.",
 
   'cine.skip': 'Skip', 'cine.hold': 'Hold to skip',
-  'who.nova': 'Nova', 'who.ada': 'Ada', 'who.baron': 'The Baron', 'who.tic': 'Tic', 'who.narr': '',
-  'c.p.card': 'Mount Meridian. One minute to midnight.',
-  'c.p.n1': 'Since the dawn of days, the Great Clock of Meridian has kept time flowing.',
-  'c.p.n2': 'That night, someone decided to stop it.',
-  'c.p.b1': 'Time has run long enough. From now on… it belongs to me!',
-  'c.p.a1': 'Nova! The five Cogs have been flung across the ages!',
-  'c.p.a2': 'Without them, yesterday, today and tomorrow will unwind like an old spring.',
-  'c.p.v1': "Then I'll fetch them. One by one.",
-  'c.p.a3': 'Take the Fulgur. It rides the slopes of time.',
-  'c.p.a4': "Chain your tricks back to back, without a breath: that's what charges it.",
-  'c.p.t1': 'Hoo-hoo! Tick… tock!',
-  'c.p.v2': 'Every second counts.',
-  'c.1.v1': "The Stone Cog! It's still warm…", 'c.1.t1': 'Hoo?',
-  'c.1.v2': "Yes, Tic. Let's go before its mum comes home.", 'c.1.b1': 'A kid on a board… Amusing.',
-  'c.2.v1': 'The Copper Cog. It was a stagecoach wheel!',
-  'c.2.b1': 'You are picking up my crumbs, child. Time itself is already mine.', 'c.2.v2': "We'll see who's on time.",
-  'c.3.v1': 'The Chrome Cog! Stuck inside a jukebox…',
-  'c.3.a1': 'Well done, my girl! Two to go. But careful: the Baron is speeding up the clocks.', 'c.3.t1': 'Tick-tick-tick-tick!',
-  'c.4.v1': 'The Neon Cog. It shone brighter than the whole city.',
-  'c.4.b1': 'Enough games. Meet me at the end of time.', 'c.4.v2': "I'll be there. Early, even.",
-  'c.5.v1': 'The Cog of Light! Only the Hand is missing now.',
-  'c.5.a1': 'Nova… he took it where clocks go to die.', 'c.5.v2': "The end of time. Then that's where we go.",
-  'c.6.b1': 'Look, child! No before, no after. One perfect instant… forever.',
-  'c.6.v1': "An instant that never passes isn't perfection. It's a cage.",
-  'c.6.v2': 'Fulgur… full power!',
-  'c.6.n1': 'Midnight struck. Then one past midnight.',
-  'c.6.a1': 'Right on time, my girl.', 'c.6.v3': 'On time… and ready for the next lap.',
-  'c.6.end': 'THE END', 'c.6.thanks': 'Thank you for playing.',
 
   'mp.title': 'Multiplayer', 'mp.quick': 'Quick match', 'mp.quick.sub': 'Join an open race',
   'mp.create': 'Create a room', 'mp.create.sub': 'Invite friends with a code',
@@ -342,6 +283,8 @@ const EN = {
   'mp.bot': 'AI',
 };
 
+Object.assign(FR, STORY_FR);
+Object.assign(EN, STORY_EN);
 const DICT = { fr: FR, en: EN };
 
 export function lang() {

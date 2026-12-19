@@ -334,6 +334,38 @@ export const TRACKS = {
     loopFrom: 1,
   },
 
+  // ------------------------------------------------------------------ zen
+  // "Slow Light" — the Zen descent: felt piano, a string bed, the theme on celesta from far away
+  zen: {
+    bpm: 66, key: 57, scale: 'major', delay: 0.75, gain: 0.9, fx: 0.15,
+    chords: [add9(0), sev(5), add9(3), add9(4), add9(0), sev(2), add9(3), sev(4)],
+    parts: {
+      piano: {
+        type: 'lead', inst: 'felt', oct: -1, vol: 0.58, rev: 0.55, del: 0.16, gate: 3, pan: -0.15,
+        seq: ['0 . . 4 . . 7 . 8 . . 7 . . 4 .', '0 . . 4 . . 6 . 7 . . 9 . . 7 .', '0 . . 2 . . 4 . 7 . . 8 . . 9 .', '0 . . 4 . . 7 . 4 . . 2 . . . .'],
+      },
+      bass: { type: 'bass', inst: 'sub', seq: HOLD16, oct: -2, vol: 0.42 },
+      strings: { type: 'pad', inst: 'ens', tones: [0, 2, 4], oct: 0, vol: 0.24, rev: 0.6, hp: 170 },
+      pad: { type: 'pad', vol: 0.28, rev: 0.6, bright: 900, hp: 110 },
+      celesta: {
+        type: 'lead', inst: 'celesta', rel: 'key', oct: 1, vol: 0.36, rev: 0.7, del: 0.4, pan: 0.25,
+        seq: [
+          '4 _ _ _ 7 _ _ _ 6 _ 5 _ 4 _ _ _', REST16, '2 _ _ _ 4 _ _ _ 1 _ _ _ _ _ . .', REST16,
+          '9 _ _ _ 8 _ 7 _ 9 _ _ _ _ _ . .', REST16, '7 _ _ _ 5 _ _ _ 4 _ _ _ _ _ . .', REST16,
+        ],
+      },
+      voices: { type: 'pad', inst: 'choirOo', tones: [0, 4], oct: 0, vol: 0.16, rev: 0.7, hp: 160 },
+    },
+    sections: [
+      { bars: 4, on: ['piano'] },
+      { bars: 8, on: ['piano', 'bass', 'pad'] },
+      { bars: 16, on: ['piano', 'bass', 'strings', 'celesta'] },
+      { bars: 8, on: ['piano', 'pad', 'voices'] },
+      { bars: 16, on: ['piano', 'bass', 'strings', 'celesta', 'voices'] },
+    ],
+    loopFrom: 1,
+  },
+
   // ---------------------------------------------------------- cinematics
   storm: {
     bpm: 60, key: 50, scale: 'minor', delay: 0.75, gain: 1, fx: 0.3,

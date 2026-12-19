@@ -404,7 +404,7 @@ export class Game {
     }, opts);
     this.hud.show(true);
     this.audio.muffle(false, 0.05);
-    this.audio.music.play(ERAS[this.run.eraId].music, 1.2);
+    this.audio.music.play(opts.zen ? 'zen' : ERAS[this.run.eraId].music, 1.2);
     if (opts.card !== false) this.hud.eraCard(this.run.eraId, 1);
     this.input.enabled = true;
     this._wake(true);
@@ -419,6 +419,11 @@ export class Game {
     this.hub.leave();
     this.hud.show(false);
     this.net.onGame = null;
+  }
+
+  /** Zen descent: endless, calm music, no score and no game over. */
+  startZen() {
+    return this._beginRun({ mode: 'endless', zen: true, era: 'present', headstart: false, visited: [] });
   }
 
   startEndless({ headstart } = {}) {
@@ -501,7 +506,7 @@ export class Game {
   }
   quit() {
     const r = this.run;
-    if (r && !r.ended && r.mode !== 'race' && r.stats.distance > 150) {
+    if (r && !r.ended && r.mode !== 'race' && !r.zen && r.stats.distance > 150) {
       this.menus.hide();
       r.paused = false;
       r.abandon();
@@ -529,6 +534,7 @@ export class Game {
   _onRunEnd(summary) {
     this.input.reset();
     this._wake(false);
+    if (summary.zen) return this.toMenu();
     if (summary.mode === 'story' && summary.success) {
       const n = summary.chapter, d = save.data, c = chapter(n);
       const firstTime = !d.story.done.includes(n);

@@ -11,11 +11,11 @@ export const COURSE_PRESETS = {
   endless: {
     length: Infinity, diff: [0, 1], diffSpan: 6500,
     portals: { first: 650, every: [900, 1200] },
-    allow: { rocks: 1, gaps: 1, rails: 1, drops: 1, power: 1, kickers: 1, bumps: 1 },
+    allow: { rocks: 1, gaps: 1, rails: 1, drops: 1, power: 1, kickers: 1, bumps: 1, bubbles: 1 },
   },
   race: {
     length: 1500, diff: [0.25, 0.6], diffSpan: 1500, end: 'finish',
-    allow: { rocks: 1, gaps: 1, rails: 1, drops: 1, power: 0, kickers: 1, bumps: 1 },
+    allow: { rocks: 1, gaps: 1, rails: 1, drops: 1, power: 0, kickers: 1, bumps: 1, bubbles: 1 },
   },
   menu: { length: Infinity, diff: [0, 0], diffSpan: 1, calm: true, allow: {} },
   stage: { length: Infinity, diff: [0, 0], diffSpan: 1, calm: true, flat: true, allow: {} },
@@ -231,6 +231,7 @@ export class Course {
   }
 
   _add(items) {
+    if (this.cfg.noCoins) items = items.filter((i) => i.type !== 'coin');
     items.sort((a, b) => a.x - b.x);
     const arr = this.items;
     for (const it of items) {
@@ -323,6 +324,7 @@ export class Course {
       ['drop', al.drops ? 1 + d : 0],
       ['steep', 1],
       ['bumps', al.bumps ? 1 : 0],
+      ['bubbles', al.bubbles && this.blockCount > 3 ? 0.8 + 0.5 * d : 0],
       ['power', al.power && this.blockCount > 4 ? 0.9 : 0],
     ].filter((e) => e[1] > 0 && e[0] !== this.lastBlock && !(this.safeNext && UNSAFE_AFTER_AIR[e[0]]));
     const pick = rng.weighted(w);
@@ -487,6 +489,25 @@ export class Course {
       const x = s + (k + 0.5) * L;
       const g = this._h(x);
       if (g !== null) out.push({ type: 'coin', x, y: g + 1.3 });
+    }
+    this._add(out);
+  }
+
+  /** Time bubbles floating in a rising row: land on one to bounce on to the next. */
+  _b_bubbles(d) {
+    const rng = this.rng, out = [];
+    const n = rng.int(2, 3 + (d > 0.5 ? 1 : 0));
+    // spacing follows the flight after a bounce (about 1.4 s in the air at riding speed)
+    const gapLen = 18 + 4 * d;
+    const s = this._advance(12 + n * gapLen);
+    let x = s + 8;
+    for (let k = 0; k < n; k++) {
+      const g = this._solid(x);
+      out.push({ type: 'bubble', x, y: g + 2.7 + k * 0.5 });
+      // coins mark the arc between two bubbles
+      const nx = x + gapLen;
+      if (k < n - 1) this._coinsArc(out, x + 2, g + 5.5, nx - 2.5, this._solid(nx) + 4.2, 3.4, 5);
+      x = nx + rng.range(-1, 1);
     }
     this._add(out);
   }

@@ -19,4 +19,4 @@ export function rockOutcome(p, it) {
 
 /** Points for n chained backflips. */
 export const flipPoints = (n) => (100 * n * (n + 1)) / 2;
-export const SCORE = { grindPerM: 12, gap: 80, hop: 40, smash: 60, stomp: 60, bigAir: 50, perfect: 50, coin: 10, portal: 250, cog: 1000 };
+export const SCORE = { bounce: 70, grindPerM: 12, gap: 80, hop: 40, smash: 60, stomp: 60, bigAir: 50, perfect: 50, coin: 10, portal: 250, cog: 1000 };
